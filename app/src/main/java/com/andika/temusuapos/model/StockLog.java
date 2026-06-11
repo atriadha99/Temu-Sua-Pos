@@ -3,6 +3,8 @@ package com.andika.temusuapos.model;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import androidx.room.Ignore;
+
 @Entity(tableName = "stock_logs")
 public class StockLog {
     @PrimaryKey(autoGenerate = true)
@@ -16,6 +18,7 @@ public class StockLog {
 
     public StockLog() {}
 
+    @Ignore
     public StockLog(int referenceId, String referenceType, String type, int quantity, String note) {
         this.referenceId = referenceId;
         this.referenceType = referenceType;

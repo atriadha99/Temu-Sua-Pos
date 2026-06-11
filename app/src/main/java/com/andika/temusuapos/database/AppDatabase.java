@@ -11,8 +11,9 @@ import com.andika.temusuapos.model.Product;
 import com.andika.temusuapos.model.StockLog;
 import com.andika.temusuapos.model.Transaction;
 import com.andika.temusuapos.model.TransactionItem;
+import com.andika.temusuapos.model.User;
 
-@Database(entities = {Product.class, Category.class, InventoryItem.class, StockLog.class, Transaction.class, TransactionItem.class, ActivityLog.class}, version = 3)
+@Database(entities = {Product.class, Category.class, InventoryItem.class, StockLog.class, Transaction.class, TransactionItem.class, ActivityLog.class, User.class}, version = 4, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase INSTANCE;
 
@@ -20,6 +21,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract InventoryDao inventoryDao();
     public abstract TransactionDao transactionDao();
     public abstract LogDao logDao();
+    public abstract UserDao userDao();
 
     public static AppDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {

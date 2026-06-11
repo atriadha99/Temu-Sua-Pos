@@ -2,4 +2,65 @@
     <string name="app_name">Temu Sua POS</string>
     <string name="tagline">Temu tak sekadar tatap, tapi rasa yang menetap</string>
     <string name="watermark">Developed by Andika</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_pos">POS</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_products">Products</string>
+    <string name="nav_stock_opname">Stock Opname</string>
+    <string name="nav_stock_in">Stock In</string>
+    <string name="nav_stock_out">Stock Out</string>
+    <string name="nav_transaction_history">Transaction History</string>
+    <string name="nav_financial_reports">Financial Reports</string>
+    <string name="nav_user_management">User Management</string>
+    <string name="nav_activity_logs">Activity Logs</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_action">Action</string>
+    <string name="nav_logout">Logout</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="active">Active</string>
+    <string name="inactive">Inactive</string>
+
+    <!-- Stock -->
+    <string name="select_product">Select Product</string>
+    <string name="quantity_in">Quantity In</string>
+    <string name="quantity_out">Quantity Out</string>
+    <string name="supplier">Supplier</string>
+    <string name="reason">Reason</string>
+    <string name="note">Note</string>
+    <string name="save_stock_in">SAVE STOCK IN</string>
+    <string name="save_stock_out">SAVE STOCK OUT</string>
+
+    <!-- User -->
+    <string name="full_name">Full Name</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="role">Role</string>
+    <string name="active_status">Active Status</string>
+    <string name="create_user">CREATE USER</string>
+    <string name="add_new_user">Add New User</string>
+
+    <!-- Financial -->
+    <string name="financial_report">Financial Report</string>
+    <string name="omzet">Omzet</string>
+    <string name="profit">Profit</string>
+    <string name="total_modal">Total Modal</string>
+    <string name="total_pajak">Total Pajak</string>
+    <string name="total_transaksi">Total Transaksi</string>
+    <string name="profit_bulanan">Profit Bulanan</string>
+    <string name="penjualan_bulanan">Penjualan Bulanan</string>
+
+    <!-- Dashboard -->
+    <string name="today_sales">Today\'s Sales</string>
+    <string name="low_stock">Low Stock</string>
+    <string name="sales_trend_week">Sales Trend (Week)</string>
+    <string name="top_selling_products_today">☕ Produk Terlaris Hari Ini</string>
+    <string name="total_users">Total Users</string>
+    <string name="total_products">Total Products</string>
+    <string name="active_roles">Active Roles</string>
 </resources>

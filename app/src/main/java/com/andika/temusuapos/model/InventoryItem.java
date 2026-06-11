@@ -3,6 +3,8 @@ package com.andika.temusuapos.model;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import androidx.room.Ignore;
+
 @Entity(tableName = "inventory_items")
 public class InventoryItem {
     @PrimaryKey(autoGenerate = true)
@@ -13,6 +15,7 @@ public class InventoryItem {
 
     public InventoryItem() {}
 
+    @Ignore
     public InventoryItem(String name, String unit, int stock) {
         this.name = name;
         this.unit = unit;
