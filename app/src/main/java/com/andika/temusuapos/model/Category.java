@@ -3,6 +3,8 @@ package com.andika.temusuapos.model;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import androidx.room.Ignore;
+
 @Entity(tableName = "categories")
 public class Category {
     @PrimaryKey(autoGenerate = true)
@@ -11,6 +13,7 @@ public class Category {
 
     public Category() {}
 
+    @Ignore
     public Category(String name) {
         this.name = name;
     }

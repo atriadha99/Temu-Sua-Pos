@@ -4,13 +4,20 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import com.andika.temusuapos.R;
 import com.andika.temusuapos.databinding.FragmentDashboardBinding;
+import com.andika.temusuapos.databinding.ItemTopProductBinding;
 import com.andika.temusuapos.model.Transaction;
+import com.andika.temusuapos.ui.admin.UserManagementFragment;
+import com.andika.temusuapos.viewmodel.AuthViewModel;
 import com.andika.temusuapos.viewmodel.ProductViewModel;
 import com.andika.temusuapos.viewmodel.TransactionViewModel;
 import com.github.mikephil.charting.components.XAxis;
@@ -19,6 +26,7 @@ import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DashboardFragment extends Fragment {
     private FragmentDashboardBinding binding;
@@ -37,34 +45,127 @@ public class DashboardFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
+        AuthViewModel authViewModel = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
 
-        setupSummary();
+        String role = authViewModel.getUserRole();
+        setupDashboardByRole(role);
         setupChart();
+        setupTopProducts();
     }
 
-    private void setupSummary() {
-        transactionViewModel.getAllTransactions().observe(getViewLifecycleOwner(), transactions -> {
-            double todaySales = 0;
-            int count = 0;
-            if (transactions != null) {
-                for (Transaction t : transactions) {
-                    todaySales += t.getTotal();
-                    count++;
-                }
-            }
-            binding.tvTodaySales.setText("Rp " + String.format("%,.0f", todaySales));
-            binding.tvTotalTrx.setText(String.valueOf(count));
-        });
+    private void setupTopProducts() {
+        TopProductAdapter adapter = new TopProductAdapter();
+        binding.rvTopProducts.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.rvTopProducts.setAdapter(adapter);
+        
+        // Mock Top Products
+        List<String[]> topProducts = new ArrayList<>();
+        topProducts.add(new String[]{"Temu Aren Latte", "45 sold"});
+        topProducts.add(new String[]{"Cappuccino", "32 sold"});
+        topProducts.add(new String[]{"V60", "28 sold"});
+        adapter.setProducts(topProducts);
+    }
 
-        productViewModel.getAllProducts().observe(getViewLifecycleOwner(), products -> {
-            int lowStockCount = 0;
-            if (products != null) {
-                for (com.andika.temusuapos.model.Product p : products) {
-                    if (p.getStock() < 10) lowStockCount++;
-                }
+    private static class TopProductAdapter extends RecyclerView.Adapter<TopProductAdapter.TopProductViewHolder> {
+        private List<String[]> products = new ArrayList<>();
+
+        public void setProducts(List<String[]> products) {
+            this.products = products;
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public TopProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            ItemTopProductBinding binding = ItemTopProductBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+            return new TopProductViewHolder(binding);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull TopProductViewHolder holder, int position) {
+            String[] p = products.get(position);
+            holder.binding.tvRank.setText(String.valueOf(position + 1));
+            holder.binding.tvName.setText(p[0]);
+            holder.binding.tvQty.setText(p[1]);
+        }
+
+        @Override
+        public int getItemCount() {
+            return products.size();
+        }
+
+        static class TopProductViewHolder extends RecyclerView.ViewHolder {
+            ItemTopProductBinding binding;
+            TopProductViewHolder(ItemTopProductBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
-            binding.tvLowStock.setText(lowStockCount + " Items");
-        });
+        }
+    }
+
+    private void setupDashboardByRole(String role) {
+        if (role == null) return;
+
+        if (role.equalsIgnoreCase("ADMIN")) {
+            binding.layoutAdminQuickMenu.setVisibility(View.VISIBLE);
+            binding.tvDashboardTitle.setText(R.string.nav_dashboard);
+            
+            binding.tvCard1Label.setText(R.string.total_users);
+            binding.tvCard1Value.setText("4"); // Mock
+
+            binding.tvCard2Label.setText(R.string.total_products);
+            productViewModel.getAllProducts().observe(getViewLifecycleOwner(), products -> 
+                binding.tvCard2Value.setText(String.valueOf(products.size()))
+            );
+
+            binding.tvCard3Label.setText(R.string.active_roles);
+            binding.tvCard3Value.setText("4");
+
+            // Quick Menu Actions
+            binding.btnUserManagement.setOnClickListener(v -> 
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new UserManagementFragment())
+                    .addToBackStack(null)
+                    .commit()
+            );
+
+            binding.btnActivityLogs.setOnClickListener(v -> 
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new ActivityLogFragment())
+                    .addToBackStack(null)
+                    .commit()
+            );
+
+            binding.btnSettings.setOnClickListener(v -> 
+                Toast.makeText(getContext(), R.string.nav_settings, Toast.LENGTH_SHORT).show()
+            );
+        } else {
+            binding.layoutAdminQuickMenu.setVisibility(View.GONE);
+            binding.tvDashboardTitle.setText(R.string.financial_report);
+
+            transactionViewModel.getAllTransactions().observe(getViewLifecycleOwner(), transactions -> {
+                double todaySales = 0;
+                int count = 0;
+                if (transactions != null) {
+                    for (Transaction t : transactions) {
+                        todaySales += t.getTotal();
+                        count++;
+                    }
+                }
+                binding.tvCard1Value.setText(String.format(Locale.getDefault(), "Rp %,.0f", todaySales));
+                binding.tvCard2Value.setText(String.valueOf(count));
+            });
+
+            productViewModel.getAllProducts().observe(getViewLifecycleOwner(), products -> {
+                int lowStockCount = 0;
+                if (products != null) {
+                    for (com.andika.temusuapos.model.Product p : products) {
+                        if (p.getStock() < 10) lowStockCount++;
+                    }
+                }
+                binding.tvCard3Value.setText(String.format(Locale.getDefault(), "%d Items", lowStockCount));
+            });
+        }
     }
 
     private void setupChart() {
@@ -78,12 +179,15 @@ public class DashboardFragment extends Fragment {
         omzetEntries.add(new Entry(6, 300000));
 
         LineDataSet omzetSet = new LineDataSet(omzetEntries, "Omzet");
-        omzetSet.setColor(getResources().getColor(R.color.primary));
-        omzetSet.setCircleColor(getResources().getColor(R.color.primary));
+        int primaryColor = ContextCompat.getColor(requireContext(), R.color.primary);
+        int secondaryColor = ContextCompat.getColor(requireContext(), R.color.secondary);
+
+        omzetSet.setColor(primaryColor);
+        omzetSet.setCircleColor(primaryColor);
         omzetSet.setLineWidth(2f);
         omzetSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
         omzetSet.setDrawFilled(true);
-        omzetSet.setFillColor(getResources().getColor(R.color.secondary));
+        omzetSet.setFillColor(secondaryColor);
         omzetSet.setDrawValues(false);
 
         LineData lineData = new LineData(omzetSet);

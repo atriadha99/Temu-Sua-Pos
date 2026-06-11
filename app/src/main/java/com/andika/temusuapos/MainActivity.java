@@ -2,8 +2,11 @@ package com.andika.temusuapos;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
+import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,7 +16,12 @@ import androidx.lifecycle.ViewModelProvider;
 import com.andika.temusuapos.databinding.ActivityMainBinding;
 import com.andika.temusuapos.ui.ActivityLogFragment;
 import com.andika.temusuapos.ui.DashboardFragment;
+import com.andika.temusuapos.ui.ProfileFragment;
+import com.andika.temusuapos.ui.admin.UserManagementFragment;
+import com.andika.temusuapos.ui.finance.FinancialReportFragment;
+import com.andika.temusuapos.ui.inventory.StockInFragment;
 import com.andika.temusuapos.ui.inventory.StockOpnameFragment;
+import com.andika.temusuapos.ui.inventory.StockOutFragment;
 import com.andika.temusuapos.ui.pos.PosFragment;
 import com.andika.temusuapos.ui.pos.TransactionHistoryFragment;
 import com.andika.temusuapos.ui.products.ProductListFragment;
@@ -34,9 +42,15 @@ public class MainActivity extends AppCompatActivity {
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
+        setSupportActionBar(binding.toolbar);
+
+        ActionBarDrawerToggle drawerToggle = new ActionBarDrawerToggle(this, binding.drawerLayout, binding.toolbar, R.string.app_name, R.string.app_name);
+        binding.drawerLayout.addDrawerListener(drawerToggle);
+        drawerToggle.syncState();
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+            v.setPadding(systemBars.left, 0, systemBars.right, 0);
             return insets;
         });
 
@@ -45,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
             role = authViewModel.getUserRole();
         }
 
+        updateNavHeader(role);
         setupNavigation(role);
         
         // Default Fragment
@@ -53,52 +68,32 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void updateNavHeader(String role) {
+        View headerView = binding.navView.getHeaderView(0);
+        TextView tvRole = headerView.findViewById(R.id.tv_user_role);
+        
+        tvRole.setText(role != null ? role.toUpperCase() : "GUEST");
+    }
+
     private void loadInitialFragment(String role) {
-        Fragment initialFragment;
-        switch (role.toUpperCase()) {
-            case "ADMIN":
-            case "FINANCE":
-                initialFragment = new DashboardFragment();
-                break;
-            case "KASIR":
-                initialFragment = new PosFragment();
-                break;
-            case "INVENTORY":
-                initialFragment = new ProductListFragment();
-                break;
-            default:
-                initialFragment = new PosFragment();
-        }
+        Fragment initialFragment = switch (role.toUpperCase()) {
+            case "ADMIN", "FINANCE" -> new DashboardFragment();
+            case "KASIR" -> new PosFragment();
+            case "INVENTORY" -> new ProductListFragment();
+            default -> new PosFragment();
+        };
         replaceFragment(initialFragment);
+        binding.bnvMain.setSelectedItemId(R.id.nav_dashboard);
     }
 
     private void setupNavigation(String role) {
         if (role == null) return;
 
-        int menuResId;
-        switch (role.toUpperCase()) {
-            case "ADMIN":
-                menuResId = R.menu.admin_menu;
-                break;
-            case "KASIR":
-                menuResId = R.menu.kasir_menu;
-                break;
-            case "INVENTORY":
-                menuResId = R.menu.inventory_menu;
-                break;
-            case "FINANCE":
-                menuResId = R.menu.finance_menu;
-                break;
-            default:
-                menuResId = R.menu.kasir_menu;
-        }
-
-        binding.bnvMain.inflateMenu(menuResId);
-        binding.bnvMain.setOnItemSelectedListener(item -> {
+        // Drawer Navigation
+        binding.navView.setNavigationItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_logout) {
                 logout();
-                return true;
             } else if (itemId == R.id.nav_products) {
                 replaceFragment(new ProductListFragment());
             } else if (itemId == R.id.nav_stock) {
@@ -109,13 +104,64 @@ public class MainActivity extends AppCompatActivity {
                 replaceFragment(new DashboardFragment());
             } else if (itemId == R.id.nav_history) {
                 replaceFragment(new TransactionHistoryFragment());
+            } else if (itemId == R.id.nav_stock_in) {
+                replaceFragment(new StockInFragment());
+            } else if (itemId == R.id.nav_stock_out) {
+                replaceFragment(new StockOutFragment());
             } else if (itemId == R.id.nav_reports) {
-                replaceFragment(new DashboardFragment());
+                replaceFragment(new FinancialReportFragment());
             } else if (itemId == R.id.nav_users) {
+                replaceFragment(new UserManagementFragment());
+            } else if (itemId == R.id.nav_activity_logs) {
                 replaceFragment(new ActivityLogFragment());
+            }
+            binding.drawerLayout.closeDrawers();
+            return true;
+        });
+
+        // Bottom Navigation
+        binding.bnvMain.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_dashboard) {
+                replaceFragment(new DashboardFragment());
+            } else if (itemId == R.id.nav_main_action) {
+                if (role.equalsIgnoreCase("KASIR")) {
+                    replaceFragment(new PosFragment());
+                } else {
+                    replaceFragment(new ProductListFragment());
+                }
+            } else if (itemId == R.id.nav_history) {
+                replaceFragment(new TransactionHistoryFragment());
+            } else if (itemId == R.id.nav_profile) {
+                replaceFragment(new ProfileFragment());
             }
             return true;
         });
+
+        // Filter menu items based on role
+        filterMenuByRole(role);
+    }
+
+    private void filterMenuByRole(String role) {
+        Menu menu = binding.navView.getMenu();
+        boolean isAdmin = role.equalsIgnoreCase("ADMIN");
+        boolean isKasir = role.equalsIgnoreCase("KASIR");
+        boolean isInventory = role.equalsIgnoreCase("INVENTORY");
+        boolean isFinance = role.equalsIgnoreCase("FINANCE");
+
+        menu.findItem(R.id.nav_users).setVisible(isAdmin);
+        menu.findItem(R.id.nav_activity_logs).setVisible(isAdmin);
+        menu.findItem(R.id.nav_settings).setVisible(isAdmin);
+
+        menu.findItem(R.id.nav_pos).setVisible(isAdmin || isKasir);
+        menu.findItem(R.id.nav_history).setVisible(isAdmin || isKasir);
+
+        menu.findItem(R.id.nav_products).setVisible(isAdmin || isInventory);
+        menu.findItem(R.id.nav_stock).setVisible(isAdmin || isInventory);
+        menu.findItem(R.id.nav_stock_in).setVisible(isAdmin || isInventory);
+        menu.findItem(R.id.nav_stock_out).setVisible(isAdmin || isInventory);
+
+        menu.findItem(R.id.nav_reports).setVisible(isAdmin || isFinance);
     }
 
     private void replaceFragment(Fragment fragment) {

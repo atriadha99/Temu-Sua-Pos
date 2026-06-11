@@ -3,6 +3,8 @@ package com.andika.temusuapos.model;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import androidx.room.Ignore;
+
 @Entity(tableName = "activity_logs")
 public class ActivityLog {
     @PrimaryKey(autoGenerate = true)
@@ -14,6 +16,7 @@ public class ActivityLog {
 
     public ActivityLog() {}
 
+    @Ignore
     public ActivityLog(String action, String userName, String details) {
         this.action = action;
         this.userName = userName;

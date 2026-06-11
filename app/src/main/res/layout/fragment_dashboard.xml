@@ -12,12 +12,77 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/tv_dashboard_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Dashboard"
+            android:text="@string/nav_dashboard"
             android:textColor="@color/primary"
             android:textSize="24sp"
             android:textStyle="bold" />
+
+        <!-- Admin Quick Menu -->
+        <LinearLayout
+            android:id="@+id/layout_admin_quick_menu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_user_management"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                app:cardCornerRadius="8dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:gravity="center"
+                    android:text="@string/nav_user_management"
+                    android:textSize="11sp"
+                    app:drawableTopCompat="@android:drawable/ic_menu_myplaces"
+                    app:drawableTint="@color/primary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_activity_logs"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="4dp"
+                app:cardCornerRadius="8dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:gravity="center"
+                    android:text="@string/nav_activity_logs"
+                    android:textSize="11sp"
+                    app:drawableTopCompat="@android:drawable/ic_menu_info_details"
+                    app:drawableTint="@color/primary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_settings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                app:cardCornerRadius="8dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:gravity="center"
+                    android:text="@string/nav_settings"
+                    android:textSize="11sp"
+                    app:drawableTopCompat="@android:drawable/ic_menu_preferences"
+                    app:drawableTint="@color/primary" />
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -40,8 +105,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Today's Sales" android:textSize="12sp" />
-                        <TextView android:id="@+id/tv_today_sales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 0" android:textColor="@color/primary" android:textSize="18sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_card1_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/today_sales" android:textSize="12sp" />
+                        <TextView android:id="@+id/tv_card1_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 0" android:textColor="@color/primary" android:textSize="18sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -55,8 +120,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Transactions" android:textSize="12sp" />
-                        <TextView android:id="@+id/tv_total_trx" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/primary" android:textSize="18sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_card2_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_history" android:textSize="12sp" />
+                        <TextView android:id="@+id/tv_card2_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/primary" android:textSize="18sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -69,8 +134,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Low Stock" android:textSize="12sp" />
-                        <TextView android:id="@+id/tv_low_stock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 Items" android:textColor="#E57373" android:textSize="18sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_card3_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/low_stock" android:textSize="12sp" />
+                        <TextView android:id="@+id/tv_card3_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 Items" android:textColor="#E57373" android:textSize="18sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -87,7 +152,7 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sales Trend (Week)" android:textStyle="bold" />
+                <TextView android:id="@+id/tv_chart_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/sales_trend_week" android:textStyle="bold" />
                 <com.github.mikephil.charting.charts.LineChart
                     android:id="@+id/line_chart"
                     android:layout_width="match_parent"
@@ -100,8 +165,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Top Selling Products"
-            android:textStyle="bold" />
+            android:text="@string/top_selling_products_today"
+            android:textStyle="bold"
+            android:textColor="@color/primary" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_top_products"
@@ -117,7 +183,7 @@
             android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp"
             android:alpha="0.5"
-            android:text="Developed by Andika"
+            android:text="@string/watermark"
             android:textColor="@color/primary"
             android:textSize="12sp" />
 
