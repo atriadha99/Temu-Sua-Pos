@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand Colors -->
     <color name="primary">#6F4E37</color>
-    <color name="primary_variant">#8B5E3C</color>
-    <color name="on_primary">#FFFFFF</color>
-
     <color name="secondary">#DCC5A1</color>
-    <color name="on_secondary">#000000</color>
-
     <color name="background">#F5F1E8</color>
-    <color name="on_background">#333333</color>
-
     <color name="surface">#FFFFFF</color>
-    <color name="on_surface">#333333</color>
 
-    <color name="accent">#8B5E3C</color>
+    <!-- State Colors -->
+    <color name="success">#4CAF50</color>
+    <color name="warning">#FF9800</color>
+    <color name="danger">#F44336</color>
 
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Text Colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="divider">#E0E0E0</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Variants for M3 Compatibility -->
+    <color name="primary_container">#EDD6C8</color>
+    <color name="on_primary_container">#251404</color>
+    <color name="secondary_container">#F3E5D8</color>
+    <color name="on_secondary_container">#231B0E</color>
 </resources>

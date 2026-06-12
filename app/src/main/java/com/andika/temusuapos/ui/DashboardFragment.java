@@ -28,10 +28,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.andika.temusuapos.viewmodel.UserViewModel;
+
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+
 public class DashboardFragment extends Fragment {
     private FragmentDashboardBinding binding;
     private TransactionViewModel transactionViewModel;
     private ProductViewModel productViewModel;
+    private UserViewModel userViewModel;
 
     @Nullable
     @Override
@@ -45,6 +51,7 @@ public class DashboardFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
+        userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
         AuthViewModel authViewModel = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
 
         String role = authViewModel.getUserRole();
@@ -63,15 +70,23 @@ public class DashboardFragment extends Fragment {
         topProducts.add(new String[]{"Temu Aren Latte", "45 sold"});
         topProducts.add(new String[]{"Cappuccino", "32 sold"});
         topProducts.add(new String[]{"V60", "28 sold"});
-        adapter.setProducts(topProducts);
+        adapter.submitList(topProducts);
     }
 
-    private static class TopProductAdapter extends RecyclerView.Adapter<TopProductAdapter.TopProductViewHolder> {
-        private List<String[]> products = new ArrayList<>();
+    private static class TopProductAdapter extends ListAdapter<String[], TopProductAdapter.TopProductViewHolder> {
 
-        public void setProducts(List<String[]> products) {
-            this.products = products;
-            notifyDataSetChanged();
+        protected TopProductAdapter() {
+            super(new DiffUtil.ItemCallback<>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull String[] oldItem, @NonNull String[] newItem) {
+                    return oldItem[0].equals(newItem[0]);
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull String[] oldItem, @NonNull String[] newItem) {
+                    return oldItem[1].equals(newItem[1]);
+                }
+            });
         }
 
         @NonNull
@@ -83,15 +98,10 @@ public class DashboardFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull TopProductViewHolder holder, int position) {
-            String[] p = products.get(position);
+            String[] p = getItem(position);
             holder.binding.tvRank.setText(String.valueOf(position + 1));
             holder.binding.tvName.setText(p[0]);
             holder.binding.tvQty.setText(p[1]);
-        }
-
-        @Override
-        public int getItemCount() {
-            return products.size();
         }
 
         static class TopProductViewHolder extends RecyclerView.ViewHolder {
@@ -111,11 +121,13 @@ public class DashboardFragment extends Fragment {
             binding.tvDashboardTitle.setText(R.string.nav_dashboard);
             
             binding.tvCard1Label.setText(R.string.total_users);
-            binding.tvCard1Value.setText("4"); // Mock
+            userViewModel.getAllUsers().observe(getViewLifecycleOwner(), users -> 
+                binding.tvCard1Value.setText(String.valueOf(users != null ? users.size() : 0))
+            );
 
             binding.tvCard2Label.setText(R.string.total_products);
             productViewModel.getAllProducts().observe(getViewLifecycleOwner(), products -> 
-                binding.tvCard2Value.setText(String.valueOf(products.size()))
+                binding.tvCard2Value.setText(String.valueOf(products != null ? products.size() : 0))
             );
 
             binding.tvCard3Label.setText(R.string.active_roles);

@@ -47,24 +47,28 @@ public class FinancialReportFragment extends Fragment {
     private void setupSummary() {
         viewModel.getAllTransactions().observe(getViewLifecycleOwner(), transactions -> {
             double omzetSum = 0;
-            double tax = 0;
+            double taxSum = 0;
+            double totalModal = 0;
             int trxCount = 0;
+            
             if (transactions != null) {
                 trxCount = transactions.size();
                 for (Transaction t : transactions) {
                     omzetSum += t.getTotal();
-                    tax += t.getTax();
+                    taxSum += t.getTax();
+                    // In real app, we would sum costPrice from transaction items
+                    // For now, let's assume HPP is 60% of (Subtotal)
+                    totalModal += t.getSubtotal() * 0.6;
                 }
             }
-            binding.tvOmzet.setText(String.format(Locale.getDefault(), "Rp %,.0f", omzetSum));
-            binding.tvTotalTax.setText(String.format(Locale.getDefault(), "Rp %,.0f", tax));
-            binding.tvTotalTrx.setText(String.valueOf(trxCount));
             
-            // Mock Profit and Modal for now
-            double mockProfit = omzetSum * 0.4;
-            double mockModal = omzetSum - mockProfit - tax;
-            binding.tvProfit.setText(String.format(Locale.getDefault(), "Rp %,.0f", mockProfit));
-            binding.tvTotalModal.setText(String.format(Locale.getDefault(), "Rp %,.0f", mockModal));
+            double profit = omzetSum - taxSum - totalModal;
+            
+            binding.tvOmzet.setText(String.format(Locale.getDefault(), "Rp %,.0f", omzetSum));
+            binding.tvTotalTax.setText(String.format(Locale.getDefault(), "Rp %,.0f", taxSum));
+            binding.tvTotalTrx.setText(String.valueOf(trxCount));
+            binding.tvProfit.setText(String.format(Locale.getDefault(), "Rp %,.0f", profit));
+            binding.tvTotalModal.setText(String.format(Locale.getDefault(), "Rp %,.0f", totalModal));
         });
     }
 

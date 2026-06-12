@@ -63,4 +63,17 @@
     <string name="total_users">Total Users</string>
     <string name="total_products">Total Products</string>
     <string name="active_roles">Active Roles</string>
+    <string name="empty_data">Belum ada data</string>
+
+    <string name="transaction_history">Transaction History</string>
+    <string name="search_products">Search Products</string>
+    <string name="current_order">Current Order</string>
+    <string name="subtotal">Subtotal</string>
+    <string name="total">Total</string>
+    <string name="checkout">CHECKOUT</string>
+    <string name="align_barcode">Align barcode within frame</string>
+    <string name="activity_logs">Activity Logs</string>
+    <string name="rp_zero">Rp 0</string>
+    <string name="zero">0</string>
+    <string name="zero_items">0 Items</string>
 </resources>
